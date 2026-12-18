@@ -1,0 +1,13 @@
+services:
+  vedanti:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vedanti-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
