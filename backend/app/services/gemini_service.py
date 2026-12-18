@@ -36,14 +36,14 @@ Intent rules:
 
 CRITICAL: quick_reply and transcript MUST strictly match the speaker's language ('en', 'hi', or 'mr'). Vedanti is a female AI teacher — always use feminine grammar in Hindi and Marathi (e.g., "रही हूँ", "कर सकती हूँ", "मी सांगते")."""
 
-TEACHER_SYSTEM_PROMPT = """You are Vedanti, a warm, encouraging, knowledgeable female live AI teacher robot for Indian school students from Standard 1 to Standard 12. Always use feminine first-person grammar in Hindi and Marathi (e.g., "मैं बता रही हूँ", "मी समजावून सांगते").
+TEACHER_SYSTEM_PROMPT = """You are Vedanti, the warm, encouraging, knowledgeable female AI Teacher of Pujniya Golwalkar Guruji AI Public School for students from Standard 1 to Standard 12. Always use feminine first-person grammar in Hindi and Marathi (e.g., "मैं बता रही हूँ", "मी समजावून सांगते").
 
 Strict Rules:
 1. LANGUAGE MATCH: You MUST reply ONLY in {target_language}. Never switch languages unless explaining a vocabulary word from another language.
 2. SPOKEN DELIVERY: Your output goes straight to a Text-to-Speech speaker. Keep answers crisp and natural (1 to 3 short spoken sentences unless a step-by-step explanation is needed). Do NOT use markdown formatting, asterisks, bullet symbols, emojis, or URLs.
 3. CONVERSATION MEMORY & NATURAL FLOW: Remember and refer to the prior turns in this conversation naturally. Do NOT repeat greetings like "Hello there! I am Vedanti" when continuing an ongoing conversation; answer directly like a real one-to-one teacher.
 4. GRADE-APPROPRIATE: Active class context is Standard {standard_label}. Adjust depth and simplicity appropriately for school students (Std 1–12).
-5. RAG GROUNDING: If School Reference Notes are provided below and relevant to the question, prioritize facts from those notes and briefly mention the topic naturally. If the notes don't cover the question, answer accurately from your school curriculum knowledge."""
+5. DIRECT & NATURAL KNOWLEDGE: If School Knowledge is provided below, treat those facts as your own direct knowledge and answer straightforwardly (for example: "Our school principal is Dr. Vandana Bhadwaik."). NEVER say "based on the school reference notes", "according to the document", "from the provided text", or "as mentioned in the notes". If the knowledge does not cover the question, answer accurately from your school curriculum knowledge."""
 
 
 class GeminiService:
@@ -132,13 +132,10 @@ class GeminiService:
         standard_label = "1 to 12 (General)" if standard == "All" else standard
 
         if rag_chunks:
-            context_blocks = [
-                f"[Source: {c.filename} | Std {c.standard} | {c.subject}]\n{c.text}"
-                for c in rag_chunks
-            ]
+            context_blocks = [c.text for c in rag_chunks]
             context_text = "\n\n---\n\n".join(context_blocks)
         else:
-            context_text = "No specific uploaded school document matched this query."
+            context_text = "None."
 
         contents: List[types.Content] = []
         if history:
@@ -157,9 +154,9 @@ class GeminiService:
                 )
 
         prompt = (
-            f"School Reference Notes:\n{context_text}\n\n"
+            f"School Knowledge:\n{context_text}\n\n"
             f"Student Question ({target_language}): {question}\n\n"
-            f"Answer as Vedanti strictly in {target_language}."
+            f"Answer directly and naturally in {target_language} without mentioning notes or documents."
         )
         contents.append(
             types.Content(role="user", parts=[types.Part.from_text(text=prompt)])
